@@ -2,7 +2,7 @@ Solution — Multi-factor score aggregation, deterministic ranking, top-N and re
 
 Public repo (anonymously retrievable, contains every file named below):
 https://github.com/Michaelyi07/match-score-aggregation
-Commit: cf7966d (full SHA cf7966d5820b19e4b62e7d3d283b7c4789ec8e51, pushed 2026-12-01).
+Commit: 39e620d (full SHA 39e620d956407b0065d55ab1eb64b7603174232b, pushed 2026-12-01).
 
 ## Deliverables (all in the repo, each verifiable via the GitHub tree)
 
@@ -21,17 +21,22 @@ Commit: cf7966d (full SHA cf7966d5820b19e4b62e7d3d283b7c4789ec8e51, pushed 2026-
 3. "Sum of per-factor contributions minus penalties equals the total (test)" — contributions and penalty are rounded to one decimal BEFORE summing (same grid as the score), so reconciliation holds exactly: `test_ac3_reconciliation` asserts to 1e-9; `test_ac3_reconciliation_randomized` runs 200 random candidates; clamped results reconcile via `raw_score` (pre-clamp value kept on the result).
 4. "Candidates below the threshold do not appear in the results (test)" — `test_ac4_below_threshold_excluded` (in_review=False below 50), `test_ac4_boundary_inclusive` (exactly 50.0 enters review, 49.9 does not). The gate labels `in_review`; `candidates_for_review()` returns the review-only subset.
 
-Real pytest output (tail):
+Real pytest output (verbose test lines):
 
 ```
-The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
-
-  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+tests/test_match_score.py::test_ac1_deterministic_across_runs PASSED     [  7%]
+tests/test_match_score.py::test_ac1_full_tie_input_order_stable PASSED   [ 15%]
+tests/test_match_score.py::test_ac2_tie_complementarity_first PASSED     [ 23%]
+tests/test_match_score.py::test_ac2_tie_activity_second PASSED           [ 30%]
+tests/test_match_score.py::test_ac2_tie_id_third PASSED                  [ 38%]
+tests/test_match_score.py::test_ac3_reconciliation PASSED                [ 46%]
+... (7 more PASSED lines, full output in evidence/pytest_output.txt)
+============================= 13 passed in 0.21s ==============================
 ```
 
 ## algo_version CI gate — verified by mutation experiment
 
-`ALGO_VERSION = "1.0.0"` is a code constant in `src/match_score.py`. Mutating the normalization formula WITHOUT bumping the version makes `python scripts/check_algo_version.py` exit 1 with `FAIL: src\match_score.py changed since HEAD but ALGO_VERSION was not bumped (still 1.0.0)`; restoring the file returns exit 0. The gate is live in the repo and its current output is:
+`ALGO_VERSION = "1.0.1"` is a code constant in `src/match_score.py`. The gate also works without git (plain-directory delivery): when `git show` is unavailable it falls back to the pinned SHA-256 recorded on line 2 of `baselines/match_score.sha256` — verified by pointing the baseline revision at a nonexistent ref and re-running (exit 0, "matches pinned baseline hash"). Baseline-integrity threat model: the baseline file lives in the same repo/commit as the code, so same-commit tampering is out of scope by design (same trust model as a lockfile). Mutating the normalization formula WITHOUT bumping the version makes `python scripts/check_algo_version.py` exit 1 with `FAIL: src\match_score.py changed since HEAD but ALGO_VERSION was not bumped (still 1.0.1)`; restoring the file returns exit 0. The gate is live in the repo and its current output is:
 
 ```
 OK: src\match_score.py unchanged since HEAD (algo_version=1.0.0)
