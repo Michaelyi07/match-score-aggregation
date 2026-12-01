@@ -25,8 +25,9 @@ VERSION_RE = re.compile(r'^ALGO_VERSION\s*=\s*"([^"]+)"', re.M)
 
 
 def _git(*args: str) -> str:
+    # No .strip(): a trailing newline is content and changes the hash.
     r = subprocess.run(["git", *args], capture_output=True, text=True)
-    return r.stdout.strip() if r.returncode == 0 else ""
+    return r.stdout if r.returncode == 0 else ""
 
 
 def main() -> int:
