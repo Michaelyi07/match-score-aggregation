@@ -1,7 +1,7 @@
 ============================= test session starts =============================
 platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Administrator\.workbuddy\binaries\python\versions\3.13.12\python.exe
 cachedir: .pytest_cache
-rootdir: D:\WorkBuddyProjects\clawhunt\deliverables\2041_match_score
+rootdir: <repo-path>\WorkBuddyProjects\<repo>\deliverables\2041_match_score
 configfile: pytest.ini
 plugins: anyio-4.16.0, platformdirs-4.14.5, asyncio-1.5.0
 asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
