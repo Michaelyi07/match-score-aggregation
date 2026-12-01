@@ -35,7 +35,9 @@ ranking 10 times).
 - `>= 80` High, `60-79` Medium, `< 60` Low (boundaries inclusive: 80.0 is
   High, 60.0 is Medium).
 - Candidates with `score < SD_MIN_SCORE` (default 50) never enter review
-  (`in_review: false`); a score of exactly 50.0 does enter review.
+  (`in_review: false`); a score of exactly 50.0 does enter review. The gate
+  labels entries via `in_review`; `candidates_for_review(entries)` returns the
+  review-only subset (filtering the ranked output, not mutating the ranking).
 - Top-N cut (default 10) is applied after sorting; `top_n=0` returns an empty
   list; fewer than N candidates returns all.
 
