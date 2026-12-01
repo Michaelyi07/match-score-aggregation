@@ -48,7 +48,7 @@ The event loop scope for asynchronous fixtures will default to the fixture scope
 Command: `python scripts/check_algo_version.py`
 
 ```
-OK: src\match_score.py unchanged since HEAD (algo_version=1.0.0)
+OK: src\match_score.py unchanged since HEAD (algo_version=1.0.1)
 
 ```
 

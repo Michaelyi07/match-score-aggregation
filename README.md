@@ -43,7 +43,7 @@ ranking 10 times).
 
 ## algo_version and CI enforcement
 
-`ALGO_VERSION` in `src/match_score.py` is a code constant (`"1.0.0"`). Any
+`ALGO_VERSION` in `src/match_score.py` is a code constant (`"1.0.1"`). Any
 change to the scoring module without a version bump fails CI:
 
 ```
