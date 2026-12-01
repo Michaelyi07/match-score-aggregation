@@ -2,7 +2,7 @@ Solution — Multi-factor score aggregation, deterministic ranking, top-N and re
 
 Public repo (anonymously retrievable, contains every file named below):
 https://github.com/Michaelyi07/match-score-aggregation
-Commit: 1f32ea2 (full SHA 1f32ea2ab18c67ca6c9d312756137a79d5c89938, pushed 2026-12-01).
+Commit: 0fdc0db (full SHA 0fdc0db7ce8ec5a3f8a0157a83ee5597e5b2867e, pushed 2026-12-01).
 
 ## Deliverables (all in the repo, each verifiable via the GitHub tree)
 
