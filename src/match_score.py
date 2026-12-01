@@ -217,6 +217,12 @@ def select_top_n(
     Returns ranked entries: {rank, candidate_id, score, tier, in_review,
     breakdown}. Candidates below sd_min_score never enter review regardless
     of rank. A candidate at exactly sd_min_score DOES enter review.
+
+    Review gate semantics (order text: candidates below SD_MIN_SCORE do not
+    enter review): the gate labels entries with in_review but does NOT remove
+    them from the returned top-N list — removal from ranking would contradict
+    the top-N contract. Callers that need a review-only view filter on the
+    in_review flag.
     """
     if top_n < 0:
         raise ScoringError(f"top_n must be >= 0, got {top_n}")
@@ -239,3 +245,14 @@ def select_top_n(
             }
         )
     return out
+
+
+def candidates_for_review(
+    entries: Sequence[Mapping[str, Any]],
+) -> list[Mapping[str, Any]]:
+    """Convenience view: the subset of ranked entries that enter review.
+
+    This is where "below SD_MIN_SCORE does not enter review" takes effect —
+    as a filter over the ranked output, not a mutation of the ranking.
+    """
+    return [e for e in entries if e.get("in_review")]
