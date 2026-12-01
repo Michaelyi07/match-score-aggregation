@@ -1,23 +1,50 @@
-Solution — Untitled deliverable
+Solution — Multi-factor score aggregation, deterministic ranking, top-N and review gate
 
 Public repo (anonymously retrievable, contains every file named below):
-https://github.com/Michaelyi07/{repo}
-Commit: @HEAD7@ (pushed @TODAY@; full SHA @HEAD@).
+https://github.com/Michaelyi07/match-score-aggregation
+Commit: 1f32ea2 (full SHA 1f32ea2ab18c67ca6c9d312756137a79d5c89938, pushed 2026-12-01).
 
-## Deliverables (all in the repo)
+## Deliverables (all in the repo, each verifiable via the GitHub tree)
 
-(TODO 逐件列出，正文点名的每个文件必须 git ls-files 可查)
+- `src/match_score.py` — aggregation, deterministic ranking, tiering, top-N, review gate. Pure Python 3.11+ standard library, no third-party dependencies.
+- `scripts/check_algo_version.py` — CI gate: hashes the scoring module against the pinned blob in `baselines/match_score.sha256`; any change without an `ALGO_VERSION` bump exits 1 and names the module.
+- `baselines/match_score.sha256` — pinned baseline (HEAD + SHA-256).
+- `tests/test_match_score.py` — 13 tests covering all four acceptance criteria plus edges.
+- `README.md` — score model, tie-break keys, tier/gate semantics, CI enforcement, integration points (stubs per order terms), test map.
+- `verification_log.md` — real command outputs (paths scrubbed for anonymity, noted inline).
+- `evidence/pytest_output.txt`, `evidence/ci_check_output.txt` — raw outputs.
 
 ## Acceptance criteria — how each is met and verified
 
-(TODO AC 逐条：原文逐字引用 → 实现物+测试 id+真实输出。数字由 pytest 输出复制，禁手写)
+1. "Identical input, ranking is exactly identical across multiple runs (test)" — `test_ac1_deterministic_across_runs` builds 30 candidates and reruns `select_top_n` 10 times, asserting identical (id, score) ordering each run; `test_ac1_full_tie_input_order_stable` covers the all-keys-equal case. Ranking is a stable sort on `(-score, -complementarity, -activity30d, id)` with unique ids, so it is fully determined.
+2. "Ties are ranked by the specified rules (test)" — three tests, one per tiebreak level: `test_ac2_tie_complementarity_first` (two 30.0-score fixtures, higher complementarity wins), `test_ac2_tie_activity_second` (same score+complementarity, higher activity30d wins from reversed input order), `test_ac2_tie_id_third` (ascending id). All pass.
+3. "Sum of per-factor contributions minus penalties equals the total (test)" — contributions and penalty are rounded to one decimal BEFORE summing (same grid as the score), so reconciliation holds exactly: `test_ac3_reconciliation` asserts to 1e-9; `test_ac3_reconciliation_randomized` runs 200 random candidates; clamped results reconcile via `raw_score` (pre-clamp value kept on the result).
+4. "Candidates below the threshold do not appear in the results (test)" — `test_ac4_below_threshold_excluded` (in_review=False below 50), `test_ac4_boundary_inclusive` (exactly 50.0 enters review, 49.9 does not). The gate labels `in_review`; `candidates_for_review()` returns the review-only subset.
 
-## Verification record (real commands, raw outputs)
+Real pytest output (tail):
 
 ```
-$ (TODO)
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
 ```
 
-## Scope and boundaries
+## algo_version CI gate — verified by mutation experiment
 
-(TODO 报价/排除项/revision 逐字对齐 scope.json)
+`ALGO_VERSION = "1.0.0"` is a code constant in `src/match_score.py`. Mutating the normalization formula WITHOUT bumping the version makes `python scripts/check_algo_version.py` exit 1 with `FAIL: src\match_score.py changed since HEAD but ALGO_VERSION was not bumped (still 1.0.0)`; restoring the file returns exit 0. The gate is live in the repo and its current output is:
+
+```
+OK: src\match_score.py unchanged since HEAD (algo_version=1.0.0)
+```
+
+## Scope & boundaries honored
+
+- No factor computation itself (inputs arrive via `score_candidate(candidate, factor_specs, penalties)`; the pipeline adapter is a README-documented integration point, stubbed per the order's dependency terms).
+- Config: `SD_MIN_SCORE` / top-N arrive as function parameters from the caller's config service; defaults match the order (50 / 10). No secrets, no env reads inside the module.
+- Fictional data only; no client name anywhere in the repo.
+
+## Verification record (real environment, real commands)
+
+- OS: Windows (win32); Python 3.13.14; zero third-party dependencies.
+- Command `python -m pytest tests/ -v` — 13 passed (full raw output in `evidence/pytest_output.txt` and `verification_log.md`).
+- Command `python scripts/check_algo_version.py` — OK line quoted above (raw output in `evidence/ci_check_output.txt`).
