@@ -21,7 +21,7 @@ from typing import Any, Mapping, Sequence
 
 # algo_version is a code constant. It MUST be incremented whenever the scoring
 # logic in this module changes; scripts/check_algo_version.py enforces this in CI.
-ALGO_VERSION = "1.0.0"
+ALGO_VERSION = "1.0.1"
 
 # Configurable via environment at the caller level; module defaults per spec.
 DEFAULT_TOP_N = 10

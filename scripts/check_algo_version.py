@@ -45,7 +45,23 @@ def main() -> int:
     baseline_rev = BASELINE.read_text(encoding="utf-8").split()[0] if BASELINE.exists() else "HEAD"
     base_content = _git("show", f"{baseline_rev}:{MODULE.as_posix()}") if baseline_rev else ""
     if not base_content:
-        # No baseline yet (first run): record and pass.
+        # No git available (plain-directory delivery) or no baseline yet:
+        # fall back to the pinned hash in the baseline file itself. Line 2 of
+        # baselines/match_score.sha256 holds the SHA-256 recorded at pin time.
+        pinned = ""
+        if BASELINE.exists():
+            lines = BASELINE.read_text(encoding="utf-8").splitlines()
+            if len(lines) > 1 and len(lines[1]) == 64:
+                pinned = lines[1]
+        if pinned:
+            if current_hash == pinned:
+                print(f"OK: {MODULE} matches pinned baseline hash (algo_version={current_version})")
+                return 0
+            print(
+                f"FAIL: {MODULE} does not match the pinned baseline hash and ALGO_VERSION "
+                f"is still {current_version}. Increment ALGO_VERSION in {MODULE}."
+            )
+            return 1
         print(f"OK: no baseline at {baseline_rev!r}; recording current state as {current_version}")
         return 0
 
