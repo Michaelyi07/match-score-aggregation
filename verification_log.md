@@ -1,22 +1,26 @@
 # Verification log — Multi-factor Score Aggregation
 
-Environment: Windows (win32), Python 3.13.14, no third-party dependencies (standard library only).
+Environment: Windows (win32), Python 3.13.14, pytest 9.2.0, no third-party dependencies (standard library only).
 Date: 2026-12-01 (UTC+8); test suite re-run 2026-12-02 after the AC4 rework
 (one new test). All data fictional.
 
-Note: raw tool outputs below have local filesystem prefixes scrubbed
-(`<python-install>` / `<repo-path>`) for anonymity; command lines and test
-results are verbatim.
+Note: local filesystem prefixes in the raw outputs below are replaced with
+`<python-install>` / `<repo-path>` for anonymity. All other lines — commands,
+test names, results and timings — are verbatim.
 
 ## 1. Test suite (real command + raw output)
 
 Command: `python -m pytest tests/ -v`
 
 ```
+<python-install> PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
 ============================= test session starts =============================
 platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- <python-install>
 cachedir: .pytest_cache
-rootdir: <repo-path>\WorkBuddyProjects\<repo>\deliverables\2041_match_score
+rootdir: <repo-path>
 configfile: pytest.ini
 plugins: anyio-4.16.0, platformdirs-4.14.5, asyncio-1.5.0
 asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
@@ -37,12 +41,7 @@ tests/test_match_score.py::test_tier_boundaries_inclusive PASSED         [ 85%]
 tests/test_match_score.py::test_top_n_default_and_config PASSED          [ 92%]
 tests/test_match_score.py::test_input_validation PASSED                  [100%]
 
-============================= 14 passed in 0.18s ==============================
-<python-install>
-The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
-
-  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
-
+============================= 14 passed in 0.23s ==============================
 ```
 
 ## 2. CI algo_version check (real command + raw output)

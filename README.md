@@ -80,7 +80,7 @@ top_n=10)`).
 
 ## Test map (acceptance criteria -> tests)
 
-| Acceptance criterion (order text) | Tests |
+| Acceptance criterion | Tests |
 |---|---|
 | Identical input, ranking identical across multiple runs | `test_ac1_deterministic_across_runs` (10 reruns), `test_ac1_full_tie_input_order_stable` |
 | Ties ranked by the specified rules | `test_ac2_tie_complementarity_first`, `test_ac2_tie_activity_second`, `test_ac2_tie_id_third` |

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""AC mapping (order text verbatim -> tests):
+"""AC mapping (acceptance criteria -> tests):
 
 AC1 "Identical input, ranking is exactly identical across multiple runs (test)"
         -> test_ac1_deterministic_across_runs, test_ac1_full_tie_input_order_stable
