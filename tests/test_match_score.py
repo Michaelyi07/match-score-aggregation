@@ -9,6 +9,8 @@ AC3 "Sum of per-factor contributions minus penalties equals the total (test)"
         -> test_ac3_reconciliation / test_ac3_reconciliation_randomized
 AC4 "Candidates below the threshold do not appear in the results (test)"
         -> test_ac4_below_threshold_excluded / test_ac4_boundary_inclusive
+        / test_ac4_review_view_filters_below_threshold (the candidates_for_review
+          layer that actually removes below-threshold entries from the results)
 
 Edge-case gates: clamping, one-decimal rounding, degenerate range, N=0,
 fewer-than-N, tier boundaries 80/60, penalty-only negative clamp.
@@ -25,6 +27,7 @@ from match_score import (  # noqa: E402
     DEFAULT_SD_MIN_SCORE,
     DEFAULT_TOP_N,
     ScoringError,
+    candidates_for_review,
     score_candidate,
     select_top_n,
     tier_of,
@@ -182,6 +185,37 @@ def test_ac4_boundary_inclusive():
     just_under = {"id": "under", "complementarity": 0.499, "capacity": 0.0, "distance": 0.0}
     out2 = select_top_n([just_under], [{"factor": "complementarity", "weight": 1.0}], sd_min_score=50)
     assert out2[0]["score"] < 50.0 and out2[0]["in_review"] is False
+
+
+def test_ac4_review_view_filters_below_threshold():
+    # The layer that actually implements "below-threshold candidates do not
+    # appear in the results" is candidates_for_review() over the ranked output
+    # (select_top_n only labels via in_review). Scores: hi=70.0, mid=60.0,
+    # lo=8.0+3.0+24.0=35.0 -> below the 50 threshold.
+    cands = [
+        _cand("hi", comp=1.0, cap=100.0, dist=0.0),
+        _cand("mid", comp=0.75, cap=100.0, dist=0.0),
+        _cand("lo", comp=0.2, cap=10.0, dist=40.0),
+    ]
+    entries = select_top_n(cands, SPECS, sd_min_score=50)
+    review = candidates_for_review(entries)
+    ids = [e["candidate_id"] for e in review]
+    assert "lo" not in ids, "below-threshold candidate must not appear in review results"
+    assert "hi" in ids and "mid" in ids, "above-threshold candidates must enter review"
+    assert all(e["in_review"] for e in review)
+    # Boundary: exactly 50.0 enters the review view; 49.9 does not.
+    at_boundary = select_top_n(
+        [{"id": "at", "complementarity": 0.5, "capacity": 0.0, "distance": 0.0}],
+        [{"factor": "complementarity", "weight": 1.0}],
+        sd_min_score=50,
+    )
+    assert [e["candidate_id"] for e in candidates_for_review(at_boundary)] == ["at"]
+    just_under = select_top_n(
+        [{"id": "below", "complementarity": 0.499, "capacity": 0.0, "distance": 0.0}],
+        [{"factor": "complementarity", "weight": 1.0}],
+        sd_min_score=50,
+    )
+    assert candidates_for_review(just_under) == []
 
 
 # ---------- tier boundaries and top-N config ----------

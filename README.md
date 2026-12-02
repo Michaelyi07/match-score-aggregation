@@ -58,7 +58,7 @@ module; restoring passes (see `verification_log.md`).
 ## Running
 
 ```
-python -m pytest tests/ -q          # 13 tests covering all acceptance criteria
+python -m pytest tests/ -q          # 14 tests covering all acceptance criteria
 python scripts/check_algo_version.py
 ```
 
@@ -85,7 +85,7 @@ top_n=10)`).
 | Identical input, ranking identical across multiple runs | `test_ac1_deterministic_across_runs` (10 reruns), `test_ac1_full_tie_input_order_stable` |
 | Ties ranked by the specified rules | `test_ac2_tie_complementarity_first`, `test_ac2_tie_activity_second`, `test_ac2_tie_id_third` |
 | Sum of contributions minus penalties equals total | `test_ac3_reconciliation`, `test_ac3_reconciliation_randomized` (200 cases), `test_ac3_clamp_and_rounding_edges` |
-| Below-threshold candidates absent from results | `test_ac4_below_threshold_excluded`, `test_ac4_boundary_inclusive` |
+| Below-threshold candidates absent from results | `test_ac4_below_threshold_excluded`, `test_ac4_boundary_inclusive`, `test_ac4_review_view_filters_below_threshold` (end-to-end through `candidates_for_review`, boundary 50.0 in / 49.9 out) |
 | Top N (default 10, configurable) | `test_top_n_default_and_config` |
 | Tiers >= 80 High / 60-79 Medium / < 60 Low | `test_tier_boundaries_inclusive` |
 | algo_version bumped on scoring change (CI) | `scripts/check_algo_version.py` + mutation experiment (see `verification_log.md`) |
